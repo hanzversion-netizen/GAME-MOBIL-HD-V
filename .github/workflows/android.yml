@@ -1,4 +1,4 @@
-name: Build Android APK (appsinacup)
+name: Build Android APK (godot-ci)
 
 on:
   push:
@@ -6,22 +6,29 @@ on:
   workflow_dispatch:
 
 env:
-  GODOT_VERSION: 4.4.1-stable
+  GODOT_VERSION: 4.3
   EXPORT_NAME: GodotCarGame
 
 jobs:
   export-android:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-20.04
+    container:
+      image: barichello/godot-ci:4.3
     steps:
       - uses: actions/checkout@v4
-
-      - name: Export Godot Game for Android
-        uses: appsinacup/action_export_godot_game@master
         with:
-          godot-version: ${{ env.GODOT_VERSION }}
-          game-name: ${{ env.EXPORT_NAME }}
-          platform-name: Android
-          android-package: com.example.godotcargame
+          lfs: true
+
+      - name: Setup export templates
+        run: |
+          mkdir -v -p ~/.local/share/godot/export_templates/
+          mv /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable \
+             ~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+
+      - name: Android Build (Debug)
+        run: |
+          mkdir -v -p build/android
+          godot --headless --verbose --export-debug "Android" build/android/$EXPORT_NAME.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
