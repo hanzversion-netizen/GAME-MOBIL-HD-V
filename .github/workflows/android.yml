@@ -1,0 +1,32 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+env:
+  GAME_NAME: MyCarGame
+  ANDROID_PACKAGE: com.example.godotcargame
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build Godot Game for Android
+        uses: appsinacup/action_export_godot_game@master
+        with:
+          godot-version: 4.4.1-stable
+          game-name: ${{ env.GAME_NAME }}
+          platform-name: Android
+          android-package: ${{ env.ANDROID_PACKAGE }}
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-car-game-apk
+          path: build/android/*.apk
